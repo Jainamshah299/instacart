@@ -1,0 +1,26 @@
+// Paste each measure via Modeling -> New measure
+
+Total Orders = DISTINCTCOUNT(orders[order_id])
+
+Total Revenue = SUM(orders[total_amount])
+
+Avg Order Value = DIVIDE([Total Revenue], [Total Orders])
+
+Avg Delivery Time (min) = AVERAGE(delivery_logs[delivery_time_min])
+
+Delay % = DIVIDE(SUM(delivery_logs[is_delayed]), COUNTROWS(delivery_logs))
+
+Overall Delay % = CALCULATE([Delay %], ALL(delivery_logs))
+
+Delay vs Overall (pts) = ([Delay %] - [Overall Delay %]) * 100
+
+High Delay Zone = IF([Delay %] > [Overall Delay %], "High delay", "OK")
+
+// Category revenue from line items (quantity x price)
+Category Revenue =
+SUMX(order_items, order_items[quantity] * RELATED(products[price]))
+
+Category Revenue Share % =
+DIVIDE([Category Revenue], CALCULATE([Category Revenue], ALL(products[department])))
+
+Reorder Rate % = DIVIDE(SUM(order_items[reordered]), COUNTROWS(order_items))
